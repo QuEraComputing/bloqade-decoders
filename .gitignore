@@ -1,6 +1,9 @@
 # Python-generated files
 __pycache__/
 *.py[oc]
+
+# Kirin compilation cache
+__kirincache__/
 build/
 dist/
 wheels/
