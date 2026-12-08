@@ -10,6 +10,7 @@
 ### Other changes
 
 - Added Python 3.14 to CI.
+- Bumped the `kirin-toolchain` requirement from `~=0.22.2` to `~=0.23.0`.
 
 ## 0.7.0-DEV
 
