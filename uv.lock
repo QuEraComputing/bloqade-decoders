@@ -64,7 +64,7 @@ wheels = [
 
 [[package]]
 name = "bloqade-decoders"
-version = "0.8.0.dev0"
+version = "0.9.0.dev0"
 source = { editable = "." }
 dependencies = [
     { name = "kirin-toolchain" },
