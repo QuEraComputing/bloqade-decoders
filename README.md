@@ -2,6 +2,9 @@
 
 The QEC user interface providing integration with popular open-source decoders for the [Bloqade SDK](https://github.com/QuEraComputing/bloqade).
 
+Read the [decoder guide](https://bloqade.quera.com/docs/run/decoders/) or browse the
+[Python API reference](https://bloqade.quera.com/docs/reference/bloqade/stable/generated/bloqade/decoders/).
+
 By default, the following decoders from the [`ldpc`](https://github.com/quantumgizmos/ldpc) package and
 their corresponding interfaces are immediately available for decoding use upon installation of this package:
 
@@ -137,4 +140,7 @@ corrections = decoder.decode(syndromes)
 ```
 
 ## Quick Start
-For a short demonstration of using the `TableDecoder` and `GurobiDecoder`, you can refer to [this script](demo/decoders_api_demo.py).
+
+The [decoder quick start](https://bloqade.quera.com/docs/run/decoders/quick-start/)
+compares `TableDecoder` with `MILPDecoder`. The [original demo](demo/decoders_api_demo.py)
+uses the deprecated `GurobiDecoder`.
