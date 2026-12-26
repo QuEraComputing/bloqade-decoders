@@ -253,6 +253,10 @@ class TableDecoder(BaseDecoder):
         Returns:
             Observable corrections as boolean array.
 
+        Raises:
+            ValueError: If the input is not a single shot or batch with
+                exactly one bit per detector in each shot.
+
         Examples:
             >>> import stim
             >>> import numpy as np
@@ -272,6 +276,14 @@ class TableDecoder(BaseDecoder):
                 [False],
                 [False]])
         """
+        if (
+            detector_bits.ndim not in (1, 2)
+            or detector_bits.shape[-1] != self.num_detectors
+        ):
+            raise ValueError(
+                f"Expected {self.num_detectors} detector bits per shot, "
+                f"got shape {detector_bits.shape}."
+            )
         if detector_bits.ndim == 1:
             return self._decode(detector_bits)
         self.cache_correction()
@@ -306,6 +318,10 @@ class TableDecoder(BaseDecoder):
             A tuple where the first element is the observable corrections, and the second element is the confidence score.
             The confidence score is either a float (for 1D inputs) or an array of floats (for 2D inputs).
 
+        Raises:
+            ValueError: If the input is not a single shot or batch with
+                exactly one bit per detector in each shot.
+
         Examples:
             >>> import stim
             >>> import numpy as np
@@ -331,7 +347,7 @@ class TableDecoder(BaseDecoder):
             array([1., 0., 0., 1.]))
         """
         result = self.decode(detector_bits)
-        packed = pack_boolean_array(detector_bits.reshape(-1, self.num_detectors))
+        packed = pack_boolean_array(np.atleast_2d(detector_bits))
         confidence = self._correction_confidence[packed]
         if detector_bits.ndim == 1:
             return result, float(confidence[0])
