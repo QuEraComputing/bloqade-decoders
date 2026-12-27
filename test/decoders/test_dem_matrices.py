@@ -47,6 +47,27 @@ def test_identical_mechanisms_merge_as_xor_of_independent_events():
     np.testing.assert_allclose(m.priors, [p1 * (1 - p2) + p2 * (1 - p1)])
 
 
+@pytest.mark.parametrize(
+    "mechanisms, expected_obs, expected_prior",
+    [
+        (["error(0.2) D0 L0", "error(0.1) D0"], 1, 0.26),
+        (["error(0.2) D0", "error(0.1) D0 L0"], 0, 0.26),
+        (["error(0.2) D0 L0", "error(0) D0"], 1, 0.2),
+        (["error(0.1) D0 L0", "error(0.1) D0"], 0, 0.18),
+        # Two independent L0 events combine to 0.18, beating 0.15.
+        (["error(0.1) D0 L0"] * 2 + ["error(0.15) D0"], 1, 0.276),
+    ],
+)
+def test_merged_observables_use_most_likely_group(
+    mechanisms, expected_obs, expected_prior
+):
+    for order in (mechanisms, reversed(mechanisms)):
+        m = dem_to_check_matrices(stim.DetectorErrorModel("\n".join(order)))
+        np.testing.assert_array_equal(m.check_matrix.toarray(), [[1]])
+        np.testing.assert_array_equal(m.observables_matrix.toarray(), [[expected_obs]])
+        np.testing.assert_allclose(m.priors, [expected_prior])
+
+
 def test_separators_are_xored():
     decomposed = dem_to_check_matrices(
         stim.DetectorErrorModel("error(0.1) D0 D1 ^ D1 D2 L0")

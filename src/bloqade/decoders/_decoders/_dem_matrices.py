@@ -46,13 +46,25 @@ def _columns_to_csc(columns: list[frozenset[int]], num_rows: int) -> csc_matrix:
     return csc_matrix((data, (row_ind, col_ind)), shape=(num_rows, len(columns)))
 
 
+def _xor_probability(probabilities: list[float]) -> float:
+    # A fixed reduction order prevents roundoff from breaking ties differently.
+    result = 0.0
+    for p in sorted(probabilities):
+        result = result * (1 - p) + p * (1 - result)
+    return result
+
+
 def dem_to_check_matrices(dem: stim.DetectorErrorModel) -> DemMatrices:
     """Build check matrices and priors from a detector error model.
 
     Each error instruction's components (split by ``^`` separators) are
     XOR'd together. Instructions flipping the same set of detectors are
     merged into one column with probability ``p1 (1 - p2) + p2 (1 - p1)``;
-    the merged column keeps the observables of the last such instruction.
+    the merged column represents the most likely observable group. Within
+    each detector set, combine probabilities of identical observable sets
+    by the same XOR rule. Keep the set with the highest combined probability,
+    breaking ties by the lexicographically smallest sorted observable IDs.
+    This approximates conflicting logical effects with a single column.
 
     Args:
         dem: The detector error model.
@@ -60,10 +72,7 @@ def dem_to_check_matrices(dem: stim.DetectorErrorModel) -> DemMatrices:
     Returns:
         The check matrix, observables matrix, and priors.
     """
-    column_of: dict[frozenset[int], int] = {}
-    det_columns: list[frozenset[int]] = []
-    obs_columns: list[frozenset[int]] = []
-    priors: list[float] = []
+    groups: dict[frozenset[int], dict[frozenset[int], list[float]]] = {}
 
     for instruction in dem.flattened():
         assert isinstance(instruction, stim.DemInstruction)
@@ -88,17 +97,18 @@ def dem_to_check_matrices(dem: stim.DetectorErrorModel) -> DemMatrices:
         det_set = _xor_sets(dets)
         obs_set = _xor_sets(obs)
 
-        if det_set not in column_of:
-            column_of[det_set] = len(det_columns)
-            det_columns.append(det_set)
-            obs_columns.append(obs_set)
-            priors.append(0.0)
-        j = column_of[det_set]
-        obs_columns[j] = obs_set
-        priors[j] = priors[j] * (1 - p) + p * (1 - priors[j])
+        groups.setdefault(det_set, {}).setdefault(obs_set, []).append(p)
+
+    obs_columns: list[frozenset[int]] = []
+    priors: list[float] = []
+    for by_observable in groups.values():
+        weights = {obs: _xor_probability(ps) for obs, ps in by_observable.items()}
+        best = min(weights, key=lambda obs: (-weights[obs], sorted(obs)))
+        obs_columns.append(best)
+        priors.append(_xor_probability(list(weights.values())))
 
     return DemMatrices(
-        check_matrix=_columns_to_csc(det_columns, dem.num_detectors),
+        check_matrix=_columns_to_csc(list(groups), dem.num_detectors),
         observables_matrix=_columns_to_csc(obs_columns, dem.num_observables),
         priors=np.array(priors, dtype=np.float64),
     )
