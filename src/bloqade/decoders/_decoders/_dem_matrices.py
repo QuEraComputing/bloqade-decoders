@@ -72,7 +72,11 @@ def dem_to_check_matrices(dem: stim.DetectorErrorModel) -> DemMatrices:
     Returns:
         The check matrix, observables matrix, and priors.
     """
-    groups: dict[frozenset[int], dict[frozenset[int], list[float]]] = {}
+    column_of: dict[frozenset[int], int] = {}
+    det_columns: list[frozenset[int]] = []
+    obs_columns: list[frozenset[int]] = []
+    priors: list[float] = []
+    collisions: dict[int, dict[frozenset[int], list[float]]] = {}
 
     for instruction in dem.flattened():
         assert isinstance(instruction, stim.DemInstruction)
@@ -97,18 +101,25 @@ def dem_to_check_matrices(dem: stim.DetectorErrorModel) -> DemMatrices:
         det_set = _xor_sets(dets)
         obs_set = _xor_sets(obs)
 
-        groups.setdefault(det_set, {}).setdefault(obs_set, []).append(p)
+        if det_set not in column_of:
+            column_of[det_set] = len(det_columns)
+            det_columns.append(det_set)
+            obs_columns.append(obs_set)
+            priors.append(p)
+            continue
 
-    obs_columns: list[frozenset[int]] = []
-    priors: list[float] = []
-    for by_observable in groups.values():
+        j = column_of[det_set]
+        if j not in collisions:
+            collisions[j] = {obs_columns[j]: [priors[j]]}
+        collisions[j].setdefault(obs_set, []).append(p)
+
+    for j, by_observable in collisions.items():
         weights = {obs: _xor_probability(ps) for obs, ps in by_observable.items()}
-        best = min(weights, key=lambda obs: (-weights[obs], sorted(obs)))
-        obs_columns.append(best)
-        priors.append(_xor_probability(list(weights.values())))
+        obs_columns[j] = min(weights, key=lambda obs: (-weights[obs], sorted(obs)))
+        priors[j] = _xor_probability(list(weights.values()))
 
     return DemMatrices(
-        check_matrix=_columns_to_csc(list(groups), dem.num_detectors),
+        check_matrix=_columns_to_csc(det_columns, dem.num_detectors),
         observables_matrix=_columns_to_csc(obs_columns, dem.num_observables),
         priors=np.array(priors, dtype=np.float64),
     )
