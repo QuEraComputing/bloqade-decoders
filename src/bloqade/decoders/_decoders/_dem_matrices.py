@@ -33,7 +33,8 @@ class DemMatrices:
 def _xor_sets(target_lists: list[list[int]]) -> frozenset[int]:
     out: set[int] = set()
     for targets in target_lists:
-        out ^= set(targets)
+        for target in targets:
+            out ^= {target}
     return frozenset(out)
 
 
