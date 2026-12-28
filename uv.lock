@@ -125,7 +125,7 @@ requires-dist = [
     { name = "gurobipy", marker = "extra == 'mle'", specifier = ">=13.0.1" },
     { name = "highspy", marker = "extra == 'milp'", specifier = ">=1.11.0" },
     { name = "kirin-toolchain", specifier = "~=0.23.0" },
-    { name = "ldpc", specifier = ">=2.4.1" },
+    { name = "ldpc", specifier = ">=2.4.1,<3" },
     { name = "mwpf", extras = ["stim"], marker = "extra == 'mwpf'", specifier = ">=0.2.12" },
     { name = "numpy", specifier = ">=1.26.4" },
     { name = "polars", marker = "extra == 'mld'", specifier = ">=1.38.1" },
