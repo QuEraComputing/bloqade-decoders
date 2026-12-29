@@ -2,6 +2,7 @@ import stim
 import numpy as np
 import pytest
 
+from bloqade.decoders import BpLsdDecoder, BpOsdDecoder, BeliefFindDecoder
 from bloqade.decoders._decoders._dem_matrices import dem_to_check_matrices
 
 
@@ -68,3 +69,25 @@ def test_shape_covers_detectors_and_observables_without_errors():
     m = dem_to_check_matrices(dem)
     assert m.check_matrix.toarray().shape[0] == dem.num_detectors == 7
     assert m.observables_matrix.toarray().shape[0] == dem.num_observables == 3
+
+
+@pytest.mark.parametrize(
+    "targets, expected",
+    [
+        ("D0 D0 L0 L0", 0),
+        ("D0 D0 D0 L0 L0 L0", 1),
+        ("D0 D0 L0 L0 ^ D0 L0", 1),
+    ],
+)
+def test_repeated_targets_cancel_in_pairs(targets, expected):
+    dem = stim.DetectorErrorModel(f"error(0.1) D1 {targets}")
+    m = dem_to_check_matrices(dem)
+    np.testing.assert_array_equal(m.check_matrix.toarray(), [[expected], [1]])
+    np.testing.assert_array_equal(m.observables_matrix.toarray(), [[expected]])
+
+
+@pytest.mark.parametrize("decoder", [BpOsdDecoder, BpLsdDecoder, BeliefFindDecoder])
+def test_repeated_observable_leaves_correction_unchanged(decoder):
+    dem = stim.DetectorErrorModel("error(0.05) D0 L0\nerror(0.05) D0 D1 L0 L0")
+    # Both errors must fire for this syndrome. Only the first flips L0.
+    np.testing.assert_array_equal(decoder(dem).decode(np.array([False, True])), [True])
