@@ -16,6 +16,10 @@ dependencies = [
     "stim>=1.15.0",
 ]
 
+[project.urls]
+Documentation = "https://bloqade.quera.com/docs/run/decoders/"
+"API Reference" = "https://bloqade.quera.com/docs/reference/bloqade/stable/generated/bloqade/decoders/"
+
 [project.optional-dependencies]
 tesseract = [
     "tesseract-decoder>=0.1.1.dev20260109233451; python_version < '3.14'",
