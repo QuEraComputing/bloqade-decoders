@@ -92,3 +92,15 @@ def test_measurement_result_value_enum():
     assert MeasurementResultValue.Zero == 0
     assert MeasurementResultValue.One == 1
     assert MeasurementResultValue.Lost == 2
+
+
+def test_ldpc_dependency_matches_decoder_imports():
+    from importlib.metadata import requires
+
+    from packaging.requirements import Requirement
+
+    # The decoder wrappers import submodules removed in LDPC 3.
+    dependencies = map(Requirement, requires("bloqade-decoders") or [])
+    ldpc = next(req for req in dependencies if req.name == "ldpc")
+    assert "2.4.1" in ldpc.specifier
+    assert "3.0.0" not in ldpc.specifier
