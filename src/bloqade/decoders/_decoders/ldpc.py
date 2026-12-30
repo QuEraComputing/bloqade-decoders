@@ -70,7 +70,7 @@ class BeliefFindDecoder(BaseDecoder):
 
     def _decode(self, detector_bits: npt.NDArray[np.bool_]) -> npt.NDArray[np.bool_]:
         estimated_error = self._decoder.decode(detector_bits)
-        return estimated_error @ self._observable_matrix.T % 2
+        return (estimated_error @ self._observable_matrix.T % 2).astype(bool)
 
 
 class BpLsdDecoder(BaseDecoder):
@@ -139,7 +139,7 @@ class BpLsdDecoder(BaseDecoder):
 
     def _decode(self, detector_bits: npt.NDArray[np.bool_]) -> npt.NDArray[np.bool_]:
         estimated_error = self._decoder.decode(detector_bits)
-        return estimated_error @ self._observable_matrix.T % 2
+        return (estimated_error @ self._observable_matrix.T % 2).astype(bool)
 
 
 class BpOsdDecoder(BaseDecoder):
@@ -201,4 +201,4 @@ class BpOsdDecoder(BaseDecoder):
 
     def _decode(self, detector_bits: npt.NDArray[np.bool_]) -> npt.NDArray[np.bool_]:
         estimated_error = self._decoder.decode(detector_bits)
-        return estimated_error @ self._observable_matrix.T % 2
+        return (estimated_error @ self._observable_matrix.T % 2).astype(bool)
