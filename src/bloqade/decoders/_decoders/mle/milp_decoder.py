@@ -70,7 +70,7 @@ class MILPDecoder(BaseMLEDecoder):
         except ImportError as e:
             raise ImportError(
                 "The pulp package is required for MILPDecoder. "
-                'You can install it via: pip install "pulp"'
+                'Install the MILP extra with pip install "bloqade-decoders[milp]"'
             ) from e
 
         self._solver_name: str | None = None
