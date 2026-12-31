@@ -53,6 +53,18 @@ jobs:
           path: coverage.xml
           retention-days: 2
 
+  milp-extra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install the MILP extra without the development lockfile
+        run: python -m pip install ".[milp]" pytest
+      - name: Decode with the default solver
+        run: python -m pytest -v test/test_milp_extra.py
+
   minimum-numpy:
     runs-on: ubuntu-latest
     steps:

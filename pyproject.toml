@@ -31,7 +31,8 @@ mle = [
 ]
 milp = [
     "highspy>=1.11.0",
-    "pulp>=2.9.0",
+    # PuLP 4 changed variable creation and constraint access.
+    "pulp>=2.9.0,<4",
 ]
 mld = [
     "polars>=1.38.1",
@@ -62,7 +63,7 @@ dev = [
     "mypy>=1.13.0",
     "polars>=1.38.1",
     "pre-commit>=4.0.1",
-    "pulp>=2.9.0",
+    "pulp>=2.9.0,<4",
     "pyright>=1.1.388",
     "pytest>=8.3.3",
     "ruff>=0.7.3",
